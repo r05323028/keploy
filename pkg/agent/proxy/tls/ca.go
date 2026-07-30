@@ -898,8 +898,7 @@ func generateTrustStore(certPath, jksPath string) error {
 	}
 	defer f.Close()
 
-	password := []byte("changeit")
-	if err := ks.Store(f, password); err != nil {
+	if err := ks.Store(f, nil); err != nil {
 		return fmt.Errorf("failed to store jks: %w", err)
 	}
 

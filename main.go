@@ -4,7 +4,6 @@ package main
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"os"
 	"runtime"
 	"runtime/debug"
@@ -20,7 +19,6 @@ import (
 	"go.keploy.io/server/v3/utils/log"
 	"go.uber.org/zap"
 
-	_ "net/http/pprof"
 	"runtime/pprof"
 )
 
@@ -73,18 +71,6 @@ func start(ctx context.Context) {
 			}
 			if cerr := debugFile.Close(); cerr != nil {
 				logger.Warn("KEPLOY_DEBUG_FILE: close failed", zap.Error(cerr))
-			}
-		}()
-	}
-
-	// Start pprof HTTP server for live profiling if PPROF_PORT is set
-	if pprofPort := os.Getenv("PPROF_PORT"); pprofPort != "" {
-		go func() {
-			addr := "localhost:" + pprofPort
-			logger.Info("pprof server starting", zap.String("addr", addr))
-			if err := http.ListenAndServe(addr, nil); err != nil {
-				logger.Error("pprof server failed; check that PPROF_PORT is a valid port and not already in use, or unset the env var to disable",
-					zap.String("port", pprofPort), zap.Error(err))
 			}
 		}()
 	}
